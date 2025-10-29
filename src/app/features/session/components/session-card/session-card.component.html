@@ -1,0 +1,101 @@
+<!--
+  🎴 SESSION CARD - Design moderne et professionnel
+-->
+
+<div class="session-card">
+
+  <!-- EN-TÊTE -->
+  <div class="card-header">
+    <div class="header-left">
+      <div class="session-icon">
+        <i class="pi pi-folder-open"></i>
+      </div>
+      <div class="session-info">
+        <h3 class="session-title">Session de Correction</h3>
+        <p class="session-date">
+          <i class="pi pi-calendar"></i>
+          {{ formattedDate() }}
+        </p>
+      </div>
+    </div>
+    <p-tag
+      [value]="statusLabel()"
+      [severity]="statusSeverity()"
+      [rounded]="true"
+      class="status-badge">
+    </p-tag>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="card-divider"></div>
+
+  <!-- CONTENU -->
+  <div class="card-content">
+
+    <!-- Statistique principale -->
+    <div class="main-stat">
+      <div class="stat-icon-wrapper">
+        <i class="pi pi-users"></i>
+      </div>
+      <div class="stat-details">
+        <span class="stat-value">{{ studentCount() }}</span>
+        <span class="stat-label">Élève(s)</span>
+      </div>
+    </div>
+
+    <!-- Fichiers uploadés -->
+    <div class="files-status">
+      <h4 class="files-title">
+        <i class="pi pi-paperclip"></i>
+        Fichiers
+      </h4>
+      <div class="files-grid">
+        <div class="file-item" [class.uploaded]="session.epreuve">
+          <i [class]="session.epreuve ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+          <span>Épreuve</span>
+        </div>
+        <div class="file-item" [class.uploaded]="session.correction">
+          <i [class]="session.correction ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+          <span>Correction</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Note moyenne (si terminé) -->
+    <div class="average-score" *ngIf="isCompleted() && session.results">
+      <div class="score-badge">
+        <i class="pi pi-chart-line"></i>
+        <div class="score-info">
+          <span class="score-label">Moyenne</span>
+          <span class="score-value">{{ calculateAverage() }}/20</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="card-divider"></div>
+
+  <!-- FOOTER : Actions -->
+  <div class="card-footer">
+    <button
+      pButton
+      label="Voir les détails"
+      icon="pi pi-eye"
+      class="p-button-outlined p-button-sm view-button"
+      (click)="viewDetails()">
+    </button>
+
+    <button
+      pButton
+      icon="pi pi-download"
+      class="p-button-success p-button-sm pdf-button"
+      *ngIf="isCompleted()"
+      pTooltip="Télécharger le PDF"
+      tooltipPosition="top"
+      (click)="downloadPdf()">
+    </button>
+  </div>
+
+</div>

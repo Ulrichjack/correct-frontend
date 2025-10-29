@@ -1,0 +1,298 @@
+<!--
+  🧙 TEMPLATE DU WIZARD AMÉLIORÉ
+  Design moderne avec notifications de progression
+-->
+
+<div class="wizard-container">
+
+  <!-- 🎯 HEADER DU WIZARD -->
+  <div class="wizard-header">
+    <div class="header-content">
+      <div class="wizard-icon">
+        <i class="pi pi-sparkles"></i>
+      </div>
+      <div>
+        <h1>Assistant de Correction IA</h1>
+        <p>Créez une nouvelle session de correction automatique en 4 étapes simples</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📊 BARRE D'ÉTAPES -->
+<!-- BARRE D'ÉTAPES -->
+<div class="steps-container">
+  <p-steps
+    [model]="steps"
+    [activeIndex]="activeStep()"
+    [readonly]="true"
+    styleClass="custom-steps"
+    (activeIndexChange)="goToStep($event)">
+  </p-steps>
+
+  <!-- Barre de progression animée -->
+  <div class="progress-bar">
+    <div
+      class="progress-fill"
+      [style.width.%]="progress()"
+      [class.completed]="progress() === 100">
+    </div>
+  </div>
+</div>
+
+  <!-- 📋 CONTENU SELON L'ÉTAPE ACTIVE -->
+  <div class="wizard-content">
+
+    <!-- ==================== ÉTAPE 1 : UPLOAD COPIES ==================== -->
+    <div *ngIf="activeStep() === 0" class="step-card">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div class="step-info">
+          <h2 class="step-title">Upload des Copies d'Élèves</h2>
+          <p class="step-description">
+            Téléchargez le PDF groupé contenant toutes les copies. Notre IA détectera automatiquement
+            les noms et classes des élèves.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-content">
+        <app-file-uploader
+          label="📄 Sélectionner le PDF des copies"
+          accept=".pdf,.jpg,.jpeg,.png"
+          [maxFileSize]="20000000"
+helpText="Formats acceptés : PDF, JPG, PNG (max 20 Mo). Assurez-vous que le **nom** et la **classe** de chaque élève sont **clairement visibles**."          (onFileSelect)="onCopiesSelected($event)">
+        </app-file-uploader>
+
+        <div *ngIf="uploadError()" class="upload-error-alert">
+      <i class="pi pi-exclamation-triangle"></i>
+      <div class="error-content">
+        <strong>Erreur de détection</strong>
+        <p>{{ uploadError() }}</p>
+        <small>Conseil : Vérifiez que le texte est lisible, non flou, et que chaque copie contient bien le nom et la classe.</small>
+      </div>
+    </div>
+
+        <!-- Résultat de la détection -->
+        <div class="detection-result" *ngIf="sessionId() && !uploadingCopies()">
+          <div class="success-card">
+            <i class="pi pi-check-circle"></i>
+            <div class="success-content">
+              <h3>Copies analysées avec succès !</h3>
+              <div class="success-stats">
+                <div class="stat-item">
+                  <i class="pi pi-users"></i>
+                  <span><strong>{{ studentsCount() }}</strong> élève(s) détecté(s)</span>
+                </div>
+                <div class="stat-item">
+                  <i class="pi pi-id-card"></i>
+                  <span>Session ID : <strong>{{ sessionId()?.substring(0, 8) }}...</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" *ngIf="uploadingCopies()">
+          <div class="spinner-container">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+          <h3>Analyse en cours...</h3>
+          <p>Détection automatique des élèves et extraction du contenu</p>
+          <div class="progress-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ÉTAPE 2 : UPLOAD ÉPREUVE ==================== -->
+    <div *ngIf="activeStep() === 1" class="step-card">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div class="step-info">
+          <h2 class="step-title">Upload du Sujet d'Examen</h2>
+          <p class="step-description">
+            Téléchargez le sujet d'examen ou l'épreuve que les élèves ont dû traiter.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-content">
+        <app-file-uploader
+          label="📝 Sélectionner l'épreuve"
+          accept=".pdf,.jpg,.jpeg,.png"
+          [maxFileSize]="20000000"
+          helpText="Formats acceptés : PDF, JPG, PNG (max 20 MB)"
+          (onFileSelect)="onEpreuveSelected($event)">
+        </app-file-uploader>
+
+        <!-- Success message -->
+        <div class="success-message" *ngIf="epreuveFile() && !uploadingEpreuve()">
+          <i class="pi pi-check"></i>
+          <span>Épreuve téléchargée : <strong>{{ epreuveFile()?.name }}</strong></span>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" *ngIf="uploadingEpreuve()">
+          <div class="spinner-container">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+          <h3>Téléchargement en cours...</h3>
+          <p>Envoi de l'épreuve vers le serveur</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ÉTAPE 3 : UPLOAD CORRECTION ==================== -->
+    <div *ngIf="activeStep() === 2" class="step-card">
+      <div class="step-header">
+        <div class="step-number">3</div>
+        <div class="step-info">
+          <h2 class="step-title">Upload du Corrigé Type</h2>
+          <p class="step-description">
+            Téléchargez le corrigé du professeur qui servira de référence pour l'évaluation.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-content">
+        <app-file-uploader
+          label="✅ Sélectionner la correction"
+          accept=".pdf,.jpg,.jpeg,.png"
+          [maxFileSize]="20000000"
+          helpText="Formats acceptés : PDF, JPG, PNG (max 20 MB)"
+          (onFileSelect)="onCorrectionSelected($event)">
+        </app-file-uploader>
+
+        <!-- Success message -->
+        <div class="success-message" *ngIf="correctionFile() && !uploadingCorrection()">
+          <i class="pi pi-check"></i>
+          <span>Correction téléchargée : <strong>{{ correctionFile()?.name }}</strong></span>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" *ngIf="uploadingCorrection()">
+          <div class="spinner-container">
+            <i class="pi pi-spin pi-spinner"></i>
+          </div>
+          <h3>Téléchargement en cours...</h3>
+          <p>Envoi du corrigé vers le serveur</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ÉTAPE 4 : LANCER CORRECTION ==================== -->
+    <div *ngIf="activeStep() === 3" class="step-card">
+      <div class="step-header">
+        <div class="step-number">4</div>
+        <div class="step-info">
+          <h2 class="step-title">Lancement de la Correction IA</h2>
+          <p class="step-description">
+            Tous les fichiers sont prêts ! Lancez la correction automatique alimentée par l'intelligence artificielle.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-content">
+        <!-- Récapitulatif -->
+        <div class="summary-card">
+          <h3>
+            <i class="pi pi-list"></i>
+            Récapitulatif de la Session
+          </h3>
+          <div class="summary-grid">
+            <div class="summary-item success">
+              <i class="pi pi-users"></i>
+              <div>
+                <strong>{{ studentsCount() }}</strong>
+                <span>élève(s) détecté(s)</span>
+              </div>
+            </div>
+            <div class="summary-item success">
+              <i class="pi pi-file"></i>
+              <div>
+                <strong>Épreuve</strong>
+                <span>téléchargée</span>
+              </div>
+            </div>
+            <div class="summary-item success">
+              <i class="pi pi-check-square"></i>
+              <div>
+                <strong>Correction</strong>
+                <span>téléchargée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton Lancer -->
+        <button
+          pButton
+          label=" Lancer la Correction Automatique"
+          icon="pi pi-bolt"
+          class="launch-button"
+          [disabled]="correcting()"
+          [loading]="correcting()"
+          (click)="startCorrection()">
+        </button>
+
+        <!-- Loading -->
+        <div class="loading-state correction" *ngIf="correcting()">
+          <div class="spinner-container">
+            <i class="pi pi-spin pi-cog"></i>
+          </div>
+          <h3>Intelligence Artificielle en action...</h3>
+          <p>Analyse et correction des {{ studentsCount() }} copies en cours</p>
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+          </div>
+          <p class="loading-note">⏱️ Cette opération peut prendre quelques minutes</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOUTONS DE NAVIGATION -->
+<div class="wizard-actions">
+  <!-- Annuler -->
+  <button
+    pButton
+    [label]="activeStep() === 3 ? 'Quitter' : 'Annuler'"
+    icon="pi pi-times"
+    class="cancel-button"
+    (click)="cancel()">
+  </button>
+
+  <!-- Navigation -->
+  <div class="navigation-buttons">
+    <button
+      pButton
+      label="Précédent"
+      icon="pi pi-chevron-left"
+      class="prev-button"
+      [disabled]="activeStep() === 0"
+      (click)="previousStep()">
+    </button>
+
+    <button
+      pButton
+      [label]="activeStep() === 3 ? 'Terminer' : 'Suivant'"
+      [icon]="activeStep() === 3 ? 'pi pi-check' : 'pi pi-chevron-right'"
+      [iconPos]="activeStep() === 3 ? 'left' : 'right'"
+      class="next-button"
+      [disabled]="!canProceed() || correcting()"
+      [loading]="correcting()"
+      (click)="activeStep() === 3 ? startCorrection() : nextStep()">
+    </button>
+  </div>
+</div>
+
+<div class="your-container">
+
+  <p-confirmDialog></p-confirmDialog>
+
+</div>
+
+</div>

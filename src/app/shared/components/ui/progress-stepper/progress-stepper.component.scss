@@ -1,0 +1,245 @@
+/* ========================================
+   PROGRESS STEPPER - Design Professionnel
+   ======================================== */
+
+.progress-stepper {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.6);
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg,
+      #6366f1 0%,
+      #8b5cf6 50%,
+      #ec4899 100%
+    );
+    border-radius: 16px 16px 0 0;
+    opacity: 0.7;
+  }
+}
+
+/* ========================================
+   PRIME NG STEPS - CUSTOM STYLES
+   ======================================== */
+:host ::ng-deep .custom-steps {
+  .p-steps {
+    background: transparent;
+    padding: 1rem 0;
+  }
+
+  // Ligne de progression entre les étapes
+  .p-steps-items {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 2rem;
+      right: 2rem;
+      height: 3px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      z-index: 0;
+      transform: translateY(-50%);
+    }
+  }
+
+  // Étape individuelle
+  .p-steps-item {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+
+    .p-menuitem-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 0.5rem;
+      border-radius: 12px;
+      background: transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+
+      // Cercle numéroté
+      .p-steps-number {
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+        color: white;
+        background: #94a3b8;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 2;
+
+        // Effet pulse pour étape active
+        &.active {
+          animation: pulse 1.5s infinite;
+        }
+      }
+
+      // Titre
+      .p-steps-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #64748b;
+        text-align: center;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+        margin-top: 0.25rem;
+      }
+
+      // Icône check pour terminé
+      .p-steps-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.1rem;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+    }
+
+    // === ÉTAT : EN COURS (highlight) ===
+    &.p-highlight {
+      .p-menuitem-link {
+        transform: translateY(-4px);
+
+        .p-steps-number {
+          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);
+          transform: scale(1.1);
+        }
+
+        .p-steps-title {
+          color: #6366f1;
+          font-weight: 700;
+        }
+      }
+    }
+
+    // === ÉTAT : TERMINÉ (completed) ===
+    &.p-highlight.p-completed {
+      .p-menuitem-link {
+        .p-steps-number {
+          background: linear-gradient(135deg, #10b981, #059669);
+          box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .p-steps-title {
+          color: #10b981;
+          font-weight: 700;
+        }
+
+        .p-steps-icon {
+          opacity: 1;
+        }
+      }
+    }
+
+    // === ÉTAT : À VENIR ===
+    &:not(.p-highlight):not(.p-completed) {
+      .p-menuitem-link {
+        opacity: 0.7;
+
+        &:hover {
+          opacity: 1;
+          transform: translateY(-2px);
+
+          .p-steps-number {
+            background: #cbd5e1;
+            transform: scale(1.05);
+          }
+        }
+      }
+    }
+  }
+
+  // Ligne de progression animée
+  .p-steps-items::before {
+    background: linear-gradient(90deg,
+      #10b981 0%,
+      #10b981 calc(var(--progress, 0) * 1%),
+      #e2e8f0 calc(var(--progress, 0) * 1%),
+      #e2e8f0 100%
+    );
+    transition: background 0.6s ease;
+  }
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 768px) {
+  .progress-stepper {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  :host ::ng-deep .custom-steps {
+    .p-steps-item .p-menuitem-link {
+      gap: 0.5rem;
+      padding: 0.75rem 0.25rem;
+
+      .p-steps-number {
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 0.875rem;
+      }
+
+      .p-steps-title {
+        font-size: 0.75rem;
+      }
+    }
+
+    .p-steps-items::before {
+      left: 1.5rem;
+      right: 1.5rem;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .progress-stepper {
+    padding: 0.75rem;
+  }
+
+  :host ::ng-deep .custom-steps {
+    .p-steps-item .p-menuitem-link {
+      .p-steps-title {
+        font-size: 0.7rem;
+        white-space: normal;
+        line-height: 1.2;
+      }
+    }
+  }
+}

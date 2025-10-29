@@ -1,0 +1,79 @@
+<!-- src/app/core/components/file-uploader/file-uploader.component.html -->
+<div class="file-uploader-container">
+  <!-- Label -->
+  <label class="uploader-label">
+    {{ label }}
+    <span *ngIf="!multiple" class="required">*</span>
+  </label>
+
+  <!-- Message d'aide -->
+  <p *ngIf="helpText" class="help-text">
+    <i class="pi pi-info-circle"></i>
+    {{ helpText }}
+  </p>
+
+  <!-- Zone de drop -->
+  <div
+    class="drop-zone"
+    [ngClass]="{
+      'dragging': isDragging,
+      'has-file': selectedFile !== null,
+      'has-error': errorMessage !== null
+    }"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    (click)="fileInput.click()"
+  >
+    <!-- Input file caché -->
+    <input
+      #fileInput
+      type="file"
+      [accept]="accept"
+      [multiple]="multiple"
+      (change)="onFileInputChange($event)"
+      style="display: none;"
+    />
+
+    <!-- Contenu par défaut (aucun fichier) -->
+    <div class="drop-zone-content" *ngIf="!selectedFile && !errorMessage">
+      <i class="pi pi-upload drop-icon"></i>
+      <p class="drop-text">
+        Glissez et déposez votre fichier ici ou <strong>cliquez pour sélectionner</strong>
+      </p>
+      <p class="drop-hint">Formats acceptés : PDF, JPG, PNG (max {{ maxFileSize / (1024 * 1024) }} MB)</p>
+    </div>
+
+    <!-- Fichier sélectionné -->
+    <div class="file-selected" *ngIf="selectedFile">
+      <div class="file-icon-container">
+        <i class="pi" [ngClass]="{
+          'pi-file-pdf': selectedFile.name.toLowerCase().endsWith('.pdf'),
+          'pi-file': !selectedFile.name.toLowerCase().endsWith('.pdf')
+        }"></i>
+      </div>
+      <div class="file-details">
+        <p class="file-name">{{ selectedFile.name }}</p>
+        <p class="file-size">{{ formatFileSize(selectedFile.size) }}</p>
+        <div class="file-status">
+          <i class="pi pi-check"></i>
+          Fichier prêt à être envoyé
+        </div>
+      </div>
+      <p-button
+        icon="pi pi-times"
+        styleClass="p-button-text p-button-rounded p-button-danger"
+        pTooltip="Supprimer le fichier"
+        (click)="clearFile($event)"
+      ></p-button>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <p-message
+    *ngIf="errorMessage"
+    severity="error"
+    [text]="errorMessage"
+    class="error-container"
+  ></p-message>
+</div>

@@ -1,0 +1,9 @@
+<!-- src/app/shared/components/ui/progress-stepper/progress-stepper.component.html -->
+<div class="progress-stepper-container">
+  <p-steps
+    [model]="steps.length ? steps : defaultSteps"
+    [activeIndex]="activeStep"
+    [readonly]="true"
+    styleClass="custom-steps"
+  ></p-steps>
+</div>

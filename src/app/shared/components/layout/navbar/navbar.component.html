@@ -1,0 +1,47 @@
+
+    <nav class="navbar">
+      <div class="navbar-container">
+
+        <!-- 📱 LOGO & TITRE -->
+        <div class="navbar-brand" routerLink="/dashboard">
+          <div class="logo">
+            <i class="pi pi-bolt"></i>
+          </div>
+          <div class="brand-text">
+            <h1>Correction IA</h1>
+            <span class="tagline">Correction automatique par intelligence artificielle</span>
+          </div>
+        </div>
+
+        <!-- 🔗 LIENS DE NAVIGATION -->
+        <div class="navbar-links">
+          <a
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link">
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a
+            routerLink="/session/new"
+            routerLinkActive="active"
+            class="nav-link">
+            <i class="pi pi-plus-circle"></i>
+            <span>Nouvelle Session</span>
+          </a>
+        </div>
+
+        <!-- 🎨 BOUTON ACTION
+        <button
+          pButton
+          label="+ Session"
+          icon="pi pi-plus"
+          class="p-button-success navbar-cta"
+          routerLink="/session/new">
+        </button> -->
+
+      </div>
+    </nav>
+

@@ -1,0 +1,125 @@
+<!-- src/app/features/session/components/student-detail-dialog/student-detail-dialog.component.html -->
+<p-dialog
+  [(visible)]="visible"
+  [header]="getDialogTitle()"
+  [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '1200px' }"
+  [contentStyle]="{ padding: '0' }"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+  (onHide)="onClose()"
+  class="student-detail-dialog"
+  appendTo="body">
+
+  <div class="dialog-body" *ngIf="student">
+
+    <!-- EN-TÊTE AMÉLIORÉ -->
+    <header class="student-header">
+      <div class="student-meta">
+        <div class="avatar">
+          <i class="pi pi-user"></i>
+        </div>
+        <div class="student-info">
+          <h2 class="student-name">{{ student.nom_eleve }}</h2>
+          <p class="student-class">
+            <i class="pi pi-book"></i>
+            {{ student.classe }}
+          </p>
+        </div>
+      </div>
+
+      <div class="final-score" [ngClass]="getScoreClass(student.note_finale)">
+        <div class="score-label">Note Finale</div>
+        <div class="score-display">
+          <span class="score-value">{{ student.note_finale.toFixed(1) }}</span>
+          <span class="score-max">/20</span>
+        </div>
+        <p-tag
+          [value]="student.note_finale >= 10 ? 'RÉUSSI' : 'ÉCHOUÉ'"
+          [severity]="student.note_finale >= 10 ? 'success' : 'danger'"
+          class="result-tag">
+        </p-tag>
+      </div>
+    </header>
+
+    <p-divider class="custom-divider"></p-divider>
+
+    <!-- ACCORDION AMÉLIORÉ -->
+    <section class="questions-accordion">
+      <div class="section-header">
+        <i class="pi pi-list"></i>
+        <h3 class="section-title">Analyse Détaillée par Question</h3>
+      </div>
+
+      <p-accordion [multiple]="true" [activeIndex]="activeIndexes">
+        <p-accordionTab
+          *ngFor="let detailObj of student.details; let i = index"
+          [selected]="i === 0">
+
+          <ng-template pTemplate="header">
+            <div class="accordion-header-custom">
+              <div class="question-number">{{ getQuestionKey(detailObj) }}</div>
+              <div class="header-content">
+                <span class="question-title">{{ getQuestionDetail(detailObj).annotation_courte }}</span>
+                <span class="question-points" [style.color]="getPointsColor(getQuestionDetail(detailObj))">
+                  {{ getQuestionDetail(detailObj).points_obtenus }} pts
+                </span>
+              </div>
+            </div>
+          </ng-template>
+
+          <div class="question-card">
+            <!-- Ligne de statut -->
+            <div class="status-bar">
+              <div class="status-item">
+                <span class="status-label">Points obtenus</span>
+                <span class="status-value points" [style.color]="getPointsColor(getQuestionDetail(detailObj))">
+                  {{ getQuestionDetail(detailObj).points_obtenus }} pts
+                </span>
+              </div>
+              <div class="status-item">
+                <span class="status-label">Évaluation</span>
+                <p-tag
+                  [value]="getQuestionDetail(detailObj).categorie"
+                  [severity]="getSeverity(getQuestionDetail(detailObj).categorie)"
+                  [rounded]="true">
+                </p-tag>
+              </div>
+            </div>
+
+            <!-- Feedback détaillé -->
+            <div class="feedback-block">
+              <div class="block-header">
+                <i class="pi pi-comment"></i>
+                <strong>Feedback Complet</strong>
+              </div>
+              <p class="block-text">{{ getQuestionDetail(detailObj).feedback_detaille }}</p>
+            </div>
+
+            <!-- Conseil de révision -->
+            <div class="advice-block">
+              <div class="block-header">
+                <i class="pi pi-lightbulb"></i>
+                <strong>Conseil de Révision</strong>
+              </div>
+              <p class="block-text">{{ getQuestionDetail(detailObj).conseil_revision }}</p>
+            </div>
+          </div>
+        </p-accordionTab>
+      </p-accordion>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button
+        pButton
+        label="Fermer"
+        icon="pi pi-times"
+        class="p-button-outlined p-button-lg"
+        (click)="onClose()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

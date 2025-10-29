@@ -1,0 +1,85 @@
+// src/app/app.component.scss
+
+/**
+ * 🎨 STYLES GLOBAUX DE L'APPLICATION
+ */
+
+// Container principal
+.main-content {
+  min-height: calc(100vh - 80px); // Hauteur écran - navbar
+  background-color: #f5f7fa;
+  padding-top: 0;
+}
+
+// Animations de transition entre pages
+:host ::ng-deep {
+  router-outlet ~ * {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Personnalisation des toasts PrimeNG
+:host ::ng-deep {
+  .p-toast {
+    z-index: 9999;
+
+    .p-toast-message {
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .p-toast-message-success {
+      background: #22c55e;
+      border: none;
+      color: white;
+    }
+
+    .p-toast-message-error {
+      background: #ef4444;
+      border: none;
+      color: white;
+    }
+
+    .p-toast-message-info {
+      background: #3b82f6;
+      border: none;
+      color: white;
+    }
+
+    .p-toast-message-warn {
+      background: #f59e0b;
+      border: none;
+      color: white;
+    }
+  }
+}
+
+// Scrollbar personnalisée (optionnel)
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

@@ -1,0 +1,8 @@
+<!-- src/app/shared/components/ui/student-card/student-card.component.html -->
+<p-card styleClass="student-card">
+  <div class="student-content">
+    <h3 class="student-name">{{ name }}</h3>
+    <p class="student-score">Note : {{ score }}/20</p>
+    <app-result-badge [status]="status"></app-result-badge>
+  </div>
+</p-card>

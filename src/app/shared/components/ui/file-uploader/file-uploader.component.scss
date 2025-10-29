@@ -1,0 +1,201 @@
+/**
+ * 🎨 STYLES FILE UPLOADER - VERSION AMÉLIORÉE
+ */
+
+.file-uploader-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+
+  // Label
+  .uploader-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2d3748;
+    display: block;
+
+    .required {
+      color: #e53e3e;
+      margin-left: 0.25rem;
+    }
+  }
+
+  // Message d'aide
+  .help-text {
+    font-size: 0.875rem;
+    color: #718096;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+
+    i {
+      color: #3182ce;
+    }
+  }
+
+  // ZONE DE DROP
+  .drop-zone {
+    border: 2px dashed #cbd5e0;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #f7fafc;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    // Au survol
+    &:hover {
+      border-color: #3182ce;
+      background-color: #edf2f7;
+    }
+
+    // Pendant le drag
+    &.dragging {
+      border-color: #3182ce;
+      background-color: #bee3f8;
+    }
+
+    // Quand un fichier est sélectionné
+    &.has-file {
+      border-color: #48bb78;
+      background-color: #f0fff4;
+    }
+
+    // En cas d'erreur
+    &.has-error {
+      border-color: #f56565;
+      background-color: #fff5f5;
+    }
+
+    // Contenu par défaut (aucun fichier)
+    .drop-zone-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+
+      .drop-icon {
+        font-size: 4rem;
+        color: #3182ce;
+        margin-bottom: 0.5rem;
+      }
+
+      .drop-text {
+        font-size: 1.1rem;
+        color: #2d3748;
+        margin: 0;
+
+        strong {
+          color: #3182ce;
+        }
+      }
+
+      .drop-hint {
+        font-size: 0.875rem;
+        color: #718096;
+        margin: 0;
+      }
+    }
+
+    // Fichier sélectionné
+    .file-selected {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      width: 100%;
+      padding: 1rem;
+
+      .file-icon-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 80px;
+        height: 80px;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+        i {
+          font-size: 3rem;
+          color: #e53e3e; // Rouge pour PDF
+        }
+
+        .pi-file {
+          color: #3182ce; // Bleu pour autres fichiers
+        }
+      }
+
+      .file-details {
+        flex: 1;
+        text-align: left;
+
+        .file-name {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #2d3748;
+          margin: 0 0 0.25rem 0;
+          word-break: break-word;
+        }
+
+        .file-size {
+          font-size: 0.875rem;
+          color: #718096;
+          margin: 0 0 0.5rem 0;
+        }
+
+        .file-status {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          color: #48bb78;
+          font-size: 0.875rem;
+          font-weight: 500;
+
+          i {
+            font-size: 1rem;
+          }
+        }
+      }
+    }
+  }
+
+  // Message d'erreur
+  .error-container {
+    margin-top: 0.5rem;
+  }
+}
+
+// Responsive
+@media (max-width: 640px) {
+  .file-uploader-container {
+    .drop-zone {
+      padding: 1.5rem;
+      min-height: 180px;
+
+      .drop-zone-content {
+        .drop-icon {
+          font-size: 3rem;
+        }
+
+        .drop-text {
+          font-size: 1rem;
+        }
+      }
+
+      .file-selected {
+        flex-direction: column;
+        text-align: center;
+
+        .file-details {
+          text-align: center;
+        }
+      }
+    }
+  }
+}

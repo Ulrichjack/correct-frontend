@@ -1,0 +1,29 @@
+<!-- src/app/shared/components/ui/results-table/results-table.component.html -->
+<p-table
+  [value]="students"
+  [tableStyle]="{ 'min-width': '50rem' }"
+  styleClass="results-table"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th class="p-4">Nom de l'Élève</th>
+      <th class="p-4">Note</th>
+      <th class="p-4">Statut</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-student>
+    <tr class="hover:bg-gray-100 transition">
+      <td class="p-4">
+        <app-student-card
+          [name]="student.name"
+          [score]="student.score"
+          [status]="student.status"
+        ></app-student-card>
+      </td>
+      <td class="p-4 text-center">{{ student.score }}/20</td>
+      <td class="p-4 text-center">
+        <app-result-badge [status]="student.status"></app-result-badge>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,0 +1,115 @@
+<div class="dashboard-container">
+
+  <!-- 📊 EN-TÊTE -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-th-large"></i>
+        Tableau de Bord
+      </h1>
+      <p class="subtitle">Gérez vos sessions de correction automatique avec efficacité</p>
+    </div>
+
+    <button
+      pButton
+      label="Nouvelle Session"
+      icon="pi pi-plus"
+      class="btn-new-session"
+      (click)="createNewSession()">
+    </button>
+  </div>
+
+  <!-- 📈 STATISTIQUES GLOBALES -->
+  <div class="stats-grid" *ngIf="sessions().length > 0">
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <i class="pi pi-folder stat-icon"></i>
+        <div class="stat-text">
+          <span class="stat-value">{{ stats().total }}</span>
+          <span class="stat-label">Total Sessions</span>
+        </div>
+      </div>
+    </p-card>
+
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <i class="pi pi-check-circle stat-icon"></i>
+        <div class="stat-text">
+          <span class="stat-value">{{ stats().completed }}</span>
+          <span class="stat-label">Terminées</span>
+        </div>
+      </div>
+    </p-card>
+
+    <p-card class="stat-card">
+      <div class="stat-content">
+        <i class="pi pi-spin pi-spinner stat-icon"></i>
+        <div class="stat-text">
+          <span class="stat-value">{{ stats().inProgress }}</span>
+          <span class="stat-label">En Cours</span>
+        </div>
+      </div>
+    </p-card>
+
+    <p-card class="stat-card" *ngIf="stats().averageScore !== null">
+      <div class="stat-content">
+        <i class="pi pi-chart-line stat-icon"></i>
+        <div class="stat-text">
+          <span class="stat-value">{{ stats().averageScore }}/20</span>
+          <span class="stat-label">Moyenne Globale</span>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- 📋 LISTE DES SESSIONS -->
+  <div class="sessions-section">
+    <div class="sessions-header">
+      <h2>
+        <i class="pi pi-list"></i>
+        <span>Vos Sessions</span>
+        <span class="session-count">{{ sessions().length }}</span>
+      </h2>
+    </div>
+
+    <!-- Loading -->
+    <div class="sessions-grid" *ngIf="loading()">
+      <p-skeleton height="200px" *ngFor="let item of [1,2,3,4]" borderRadius="16px"></p-skeleton>
+    </div>
+
+    <!-- Aucune session -->
+    <div class="empty-state-container" *ngIf="!loading() && sessions().length === 0">
+      <div class="empty-state-content">
+        <i class="pi pi-inbox empty-icon"></i>
+        <h3>Aucune session disponible</h3>
+        <p>Créez votre première session pour commencer la correction automatique</p>
+        <button
+          pButton
+          label="Créer une session"
+          icon="pi pi-plus"
+          class="p-button-lg btn-new-session"
+          (click)="createNewSession()">
+        </button>
+      </div>
+    </div>
+
+    <!-- Liste des sessions -->
+    <div class="sessions-grid" *ngIf="!loading() && sessions().length > 0">
+      <app-session-card
+        *ngFor="let session of sessions()"
+        [session]="session"
+        (onView)="viewSession($event)"
+        (onDownloadPdf)="downloadPdf($event)">
+      </app-session-card>
+    </div>
+  </div>
+
+  <!-- Message d'erreur global -->
+  <p-message
+    *ngIf="error()"
+    severity="error"
+    [text]="error()!"
+    styleClass="error-message">
+  </p-message>
+
+</div>

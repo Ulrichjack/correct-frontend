@@ -1,0 +1,264 @@
+<div class="details-container">
+
+  <!-- 🔙 HEADER -->
+  <div class="page-header">
+    <div class="header-left">
+      <button
+        pButton
+        icon="pi pi-arrow-left"
+        label="Retour"
+        class="p-button-text p-button-lg back-button"
+        (click)="goBack()">
+      </button>
+      <div class="header-title">
+        <h1>Détails de la Session</h1>
+        <p class="subtitle" *ngIf="session()">{{ session()!.copies.length }} élève(s) • Créée le {{ formatDate(session()!.created_at) }}</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+     <div class="header-actions">
+  <button
+    pButton
+    icon="pi pi-refresh"
+    label="Actualiser"
+    class="p-button-outlined p-button-lg refresh-button"
+    (click)="refresh()">
+  </button>
+
+  <button
+    pButton
+    icon="pi pi-download"
+    label="Télécharger PDF"
+    class="p-button-success p-button-lg download-button"
+    *ngIf="session()?.status === 'corrected'"
+    (click)="downloadPdf()">
+  </button>
+</div>
+    </div>
+  </div>
+
+  <!-- ⏳ LOADING -->
+  <div *ngIf="loading()" class="loading-state">
+    <p-skeleton height="200px" borderRadius="12px"></p-skeleton>
+    <p-skeleton height="150px" borderRadius="12px" styleClass="mt-3"></p-skeleton>
+    <p-skeleton height="400px" borderRadius="12px" styleClass="mt-3"></p-skeleton>
+  </div>
+
+  <!-- ❌ SESSION NON TROUVÉE -->
+  <div *ngIf="!loading() && !session()" class="not-found-state">
+    <i class="pi pi-exclamation-circle"></i>
+    <h2>Session introuvable</h2>
+    <p>La session que vous recherchez n'existe pas ou a été supprimée.</p>
+    <button pButton label="Retour au Dashboard" icon="pi pi-home" (click)="goBack()"></button>
+  </div>
+
+  <!-- ✅ CONTENU PRINCIPAL -->
+  <div *ngIf="!loading() && session()" class="content">
+
+    <!-- 📊 INFORMATIONS SESSION -->
+    <div class="info-card">
+      <div class="card-header">
+        <div class="header-icon">
+          <i class="pi pi-folder"></i>
+        </div>
+        <div>
+          <h2>Informations de la Session</h2>
+          <p>Détails et métadonnées de cette session de correction</p>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="pi pi-id-card"></i>
+          </div>
+          <div class="info-content">
+            <span class="label">ID Session</span>
+            <span class="value">{{ session()!.id.substring(0, 8) }}...</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="pi pi-tag"></i>
+          </div>
+          <div class="info-content">
+            <span class="label">Statut</span>
+            <p-tag
+              [value]="getStatusLabel(session()!.status)"
+              [severity]="getStatusSeverity(session()!.status)"
+              [rounded]="true">
+            </p-tag>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="pi pi-calendar"></i>
+          </div>
+          <div class="info-content">
+            <span class="label">Date de création</span>
+            <span class="value">{{ formatDate(session()!.created_at) }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="pi pi-users"></i>
+          </div>
+          <div class="info-content">
+            <span class="label">Nombre d'élèves</span>
+            <span class="value">{{ session()!.copies.length }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📈 STATISTIQUES -->
+    <div class="stats-section" *ngIf="session()!.results">
+      <div class="section-title">
+        <i class="pi pi-chart-bar"></i>
+        <h3>Statistiques de Performance</h3>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card moyenne">
+          <div class="stat-icon">
+            <i class="pi pi-chart-line"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ sessionStats().moyenne }}<span class="stat-max">/20</span></div>
+            <div class="stat-label">Moyenne Générale</div>
+          </div>
+        </div>
+
+        <div class="stat-card success">
+          <div class="stat-icon">
+            <i class="pi pi-arrow-up"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ sessionStats().meilleure }}<span class="stat-max">/20</span></div>
+            <div class="stat-label">Meilleure Note</div>
+          </div>
+        </div>
+
+        <div class="stat-card danger">
+          <div class="stat-icon">
+            <i class="pi pi-arrow-down"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ sessionStats().pire }}<span class="stat-max">/20</span></div>
+            <div class="stat-label">Note la Plus Basse</div>
+          </div>
+        </div>
+
+        <div class="stat-card info">
+          <div class="stat-icon">
+            <i class="pi pi-percentage"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ sessionStats().taux }}<span class="stat-max">%</span></div>
+            <div class="stat-label">Taux de Réussite</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📋 TABLEAU DES RÉSULTATS -->
+    <div class="results-section" *ngIf="session()!.results">
+      <div class="section-title">
+        <i class="pi pi-list"></i>
+        <h3>Résultats des Élèves</h3>
+      </div>
+
+      <div class="results-table-container">
+        <p-table
+          [value]="session()!.results!"
+          [tableStyle]="{ 'min-width': '50rem' }"
+          styleClass="custom-table">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="col-student">
+                <i class="pi pi-user"></i>
+                Élève
+              </th>
+              <th class="col-class">
+                <i class="pi pi-book"></i>
+                Classe
+              </th>
+              <th class="col-note">
+                <i class="pi pi-star"></i>
+                Note Finale
+              </th>
+              <th class="col-status">
+                <i class="pi pi-info-circle"></i>
+                Statut
+              </th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-result>
+            <tr class="result-row">
+              <td class="col-student">
+                <div class="student-cell">
+                  <div class="student-avatar">
+                    <i class="pi pi-user"></i>
+                  </div>
+                  <span class="student-name">{{ result.nom_eleve }}</span>
+                </div>
+              </td>
+              <td class="col-class">
+                <span class="class-badge">{{ result.classe }}</span>
+              </td>
+              <td class="col-note">
+                <div class="note-cell" [ngClass]="getNoteColor(result.note_finale)">
+                  <span class="note-value">{{ result.note_finale.toFixed(1) }}</span>
+                  <span class="note-max">/20</span>
+                </div>
+              </td>
+              <td class="col-status">
+                <app-result-badge [status]="getResultStatus(result.note_finale)"></app-result-badge>
+              </td>
+              <td class="col-actions">
+                <button
+                  pButton
+                  icon="pi pi-eye"
+                  label="Détails"
+                  class="p-button-outlined p-button-sm action-button"
+                  (click)="viewStudentDetails(result)">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5" class="empty-message">
+                <i class="pi pi-inbox"></i>
+                <p>Aucun résultat disponible</p>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <!-- ⚠️ PAS ENCORE CORRIGÉ -->
+    <div *ngIf="!session()!.results" class="no-results-state">
+      <i class="pi pi-info-circle"></i>
+      <h3>Session en attente</h3>
+      <p>Cette session n'a pas encore été corrigée. Les résultats apparaîtront ici une fois la correction terminée.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ✅ DIALOG DÉTAILS ÉLÈVE -->
+<app-student-detail-dialog
+  [(visible)]="showStudentDialog"
+  [student]="selectedStudent">
+</app-student-detail-dialog>
