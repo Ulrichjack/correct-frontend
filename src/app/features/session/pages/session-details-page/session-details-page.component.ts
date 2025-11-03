@@ -1,6 +1,6 @@
 // src/app/features/session/pages/session-details-page/session-details-page.component.ts
 
-import { Component, inject, OnInit, computed, signal } from '@angular/core';
+import { Component, inject, OnInit, computed, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -47,6 +47,8 @@ import { ResultBadgeComponent } from "@shared/components/ui/result-badge/result-
   styleUrl: './session-details-page.component.scss'
 })
 export class SessionDetailsPageComponent implements OnInit {
+
+  @ViewChild(StudentDetailDialogComponent) studentDialog!: StudentDetailDialogComponent;
 
   // Injection des dépendances
   private readonly route = inject(ActivatedRoute);
@@ -205,5 +207,7 @@ export class SessionDetailsPageComponent implements OnInit {
   if (note < 10) return 'RATEE';
   return 'ERREUR'; // Fallback si erreur dans les résultats
 }
+
+
 
 }

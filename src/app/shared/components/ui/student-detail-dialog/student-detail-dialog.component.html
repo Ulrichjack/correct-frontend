@@ -1,125 +1,201 @@
-<!-- src/app/features/session/components/student-detail-dialog/student-detail-dialog.component.html -->
 <p-dialog
   [(visible)]="visible"
-  [header]="getDialogTitle()"
   [modal]="true"
-  [style]="{ width: '90vw', maxWidth: '1200px' }"
-  [contentStyle]="{ padding: '0' }"
-  [closeOnEscape]="true"
-  [dismissableMask]="true"
-  (onHide)="onClose()"
-  class="student-detail-dialog"
-  appendTo="body">
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '95vw', maxWidth: '1200px', maxHeight: '90vh' }"
+  styleClass="student-detail-dialog">
 
-  <div class="dialog-body" *ngIf="student">
-
-    <!-- EN-TÊTE AMÉLIORÉ -->
-    <header class="student-header">
-      <div class="student-meta">
-        <div class="avatar">
+  <!-- 🎯 EN-TÊTE PERSONNALISÉ -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <div class="header-left">
+        <div class="student-avatar-large">
           <i class="pi pi-user"></i>
         </div>
-        <div class="student-info">
-          <h2 class="student-name">{{ student.nom_eleve }}</h2>
-          <p class="student-class">
-            <i class="pi pi-book"></i>
-            {{ student.classe }}
+        <div class="header-info">
+          <h2>{{ student()?.nom_eleve }}</h2>
+          <p class="subtitle">
+            <span class="class-badge">{{ student()?.classe }}</span>
+            <span class="separator">•</span>
+            <span>Rapport de correction détaillé</span>
           </p>
         </div>
       </div>
-
-      <div class="final-score" [ngClass]="getScoreClass(student.note_finale)">
-        <div class="score-label">Note Finale</div>
-        <div class="score-display">
-          <span class="score-value">{{ student.note_finale.toFixed(1) }}</span>
-          <span class="score-max">/20</span>
+      <div class="header-right">
+        <div class="note-display" [style.background]="getNoteColor(student()?.note_finale || 0)">
+          <div class="note-value">{{ student()?.note_finale?.toFixed(1) }}</div>
+          <div class="note-max">/20</div>
+          <div class="note-percentage">{{ getPercentage(student()?.note_finale || 0) }}%</div>
         </div>
-        <p-tag
-          [value]="student.note_finale >= 10 ? 'RÉUSSI' : 'ÉCHOUÉ'"
-          [severity]="student.note_finale >= 10 ? 'success' : 'danger'"
-          class="result-tag">
-        </p-tag>
       </div>
-    </header>
+    </div>
+  </ng-template>
 
-    <p-divider class="custom-divider"></p-divider>
+  <!-- 📊 CONTENU PRINCIPAL -->
+  <div class="dialog-content" *ngIf="student()">
 
-    <!-- ACCORDION AMÉLIORÉ -->
-    <section class="questions-accordion">
-      <div class="section-header">
-        <i class="pi pi-list"></i>
-        <h3 class="section-title">Analyse Détaillée par Question</h3>
+    <!-- 🎯 RÉSUMÉ GLOBAL -->
+    <div class="summary-section">
+      <div class="section-title">
+        <i class="pi pi-chart-bar"></i>
+        <h3>Résumé de Performance</h3>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card total">
+          <div class="card-icon">
+            <i class="pi pi-star-fill"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-value">{{ student()?.note_finale?.toFixed(1) }}<span>/20</span></div>
+            <div class="card-label">Note Finale</div>
+          </div>
+        </div>
+        <div class="summary-card questions">
+          <div class="card-icon">
+            <i class="pi pi-list"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-value">{{ questionDetails().length }}</div>
+            <div class="card-label">Questions Corrigées</div>
+          </div>
+        </div>
+        <div class="summary-card success">
+          <div class="card-icon">
+            <i class="pi pi-check-circle"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-value">{{ reussiesCount() }}</div>
+            <div class="card-label">Réussies</div>
+          </div>
+        </div>
+        <div class="summary-card partial">
+          <div class="card-icon">
+            <i class="pi pi-exclamation-triangle"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-value">{{ partiellesCount() }}</div>
+            <div class="card-label">Partielles</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p-divider></p-divider>
+
+    <!-- 📋 DÉTAILS PAR QUESTION -->
+    <div class="questions-section">
+      <div class="section-title">
+        <h3>Détails par Question</h3>
       </div>
 
-      <p-accordion [multiple]="true" [activeIndex]="activeIndexes">
-        <p-accordionTab
-          *ngFor="let detailObj of student.details; let i = index"
-          [selected]="i === 0">
+      <div class="questions-list">
+        <div
+          *ngFor="let item of questionDetails(); let i = index"
+          class="question-card"
+          [attr.data-category]="item.detail.categorie">
 
-          <ng-template pTemplate="header">
-            <div class="accordion-header-custom">
-              <div class="question-number">{{ getQuestionKey(detailObj) }}</div>
-              <div class="header-content">
-                <span class="question-title">{{ getQuestionDetail(detailObj).annotation_courte }}</span>
-                <span class="question-points" [style.color]="getPointsColor(getQuestionDetail(detailObj))">
-                  {{ getQuestionDetail(detailObj).points_obtenus }} pts
-                </span>
+          <!-- 🎯 EN-TÊTE QUESTION -->
+          <div class="question-header">
+            <div class="question-title-section">
+              <div class="question-number">{{ i + 1 }}</div>
+              <div class="question-info">
+                <h4>{{ item.question }}</h4>
+                <p class="annotation">{{ item.detail.annotation_courte }}</p>
               </div>
             </div>
-          </ng-template>
-
-          <div class="question-card">
-            <!-- Ligne de statut -->
-            <div class="status-bar">
-              <div class="status-item">
-                <span class="status-label">Points obtenus</span>
-                <span class="status-value points" [style.color]="getPointsColor(getQuestionDetail(detailObj))">
-                  {{ getQuestionDetail(detailObj).points_obtenus }} pts
-                </span>
+            <div class="question-score-section">
+              <p-tag
+                [value]="item.detail.categorie"
+                [severity]="getCategorySeverity(item.detail.categorie)"
+                [rounded]="true"
+                styleClass="category-tag">
+              </p-tag>
+              <div class="score-badge">
+                <span class="score-value">{{ item.detail.points_obtenus }}</span>
+                <span class="score-max">/{{ getMaxPoints(item.detail) }}</span>
               </div>
-              <div class="status-item">
-                <span class="status-label">Évaluation</span>
-                <p-tag
-                  [value]="getQuestionDetail(detailObj).categorie"
-                  [severity]="getSeverity(getQuestionDetail(detailObj).categorie)"
-                  [rounded]="true">
-                </p-tag>
-              </div>
-            </div>
-
-            <!-- Feedback détaillé -->
-            <div class="feedback-block">
-              <div class="block-header">
-                <i class="pi pi-comment"></i>
-                <strong>Feedback Complet</strong>
-              </div>
-              <p class="block-text">{{ getQuestionDetail(detailObj).feedback_detaille }}</p>
-            </div>
-
-            <!-- Conseil de révision -->
-            <div class="advice-block">
-              <div class="block-header">
-                <i class="pi pi-lightbulb"></i>
-                <strong>Conseil de Révision</strong>
-              </div>
-              <p class="block-text">{{ getQuestionDetail(detailObj).conseil_revision }}</p>
             </div>
           </div>
-        </p-accordionTab>
-      </p-accordion>
-    </section>
+
+          <!-- 💬 FEEDBACK DÉTAILLÉ -->
+          <div class="question-body">
+            <div class="feedback-section">
+              <div class="feedback-header">
+                <strong>Feedback Détaillé</strong>
+              </div>
+              <p class="feedback-text">{{ item.detail.feedback_detaille }}</p>
+            </div>
+
+            <!-- ✅ ÉLÉMENTS CORRECTS -->
+            <div class="elements-section correct" *ngIf="item.detail.elements_corrects && item.detail.elements_corrects.length > 0">
+              <div class="elements-header">
+                <strong>Éléments Corrects</strong>
+              </div>
+              <div class="elements-list">
+                <p-chip
+                  *ngFor="let element of item.detail.elements_corrects"
+                  [label]="element"
+                  styleClass="correct-chip">
+                </p-chip>
+              </div>
+            </div>
+
+            <!-- ❌ ÉLÉMENTS MANQUANTS -->
+            <div class="elements-section missing" *ngIf="item.detail.elements_manquants && item.detail.elements_manquants.length > 0">
+              <div class="elements-header">
+                <strong>Éléments Manquants</strong>
+              </div>
+              <div class="elements-list">
+                <p-chip
+                  *ngFor="let element of item.detail.elements_manquants"
+                  [label]="element"
+                  styleClass="missing-chip">
+                </p-chip>
+              </div>
+            </div>
+
+            <!-- ⚠️ ERREURS DÉTECTÉES -->
+            <div class="elements-section error" *ngIf="item.detail.erreurs_detectees && item.detail.erreurs_detectees.length > 0">
+              <div class="elements-header">
+                <strong>Erreurs Détectées</strong>
+              </div>
+              <div class="elements-list">
+                <p-chip
+                  *ngFor="let erreur of item.detail.erreurs_detectees"
+                  [label]="erreur"
+                  styleClass="error-chip">
+                </p-chip>
+              </div>
+            </div>
+
+            <!-- 💡 CONSEIL DE RÉVISION -->
+            <div class="conseil-section">
+              <div class="conseil-header">
+                <strong>Conseil de Révision</strong>
+              </div>
+              <p class="conseil-text">{{ item.detail.conseil_revision }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- FOOTER -->
+  <!-- 🔽 PIED DE PAGE -->
   <ng-template pTemplate="footer">
     <div class="dialog-footer">
+      <p class="footer-note">
+        Ce rapport a été généré automatiquement par l'IA. Pour toute question, contactez le professeur.
+      </p>
       <button
         pButton
         label="Fermer"
-        icon="pi pi-times"
-        class="p-button-outlined p-button-lg"
-        (click)="onClose()">
+        class="p-button-lg"
+        (click)="closeDialog()">
       </button>
     </div>
   </ng-template>
+
 </p-dialog>

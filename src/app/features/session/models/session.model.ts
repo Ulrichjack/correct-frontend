@@ -24,6 +24,9 @@ export interface QuestionDetail {
   annotation_courte: string;
   feedback_detaille: string;
   conseil_revision: string;
+  elements_corrects?: string[];       
+  elements_manquants?: string[];      
+  erreurs_detectees?: string[]; 
 }
 
 // Interface pour résultat d'une copie
@@ -53,6 +56,8 @@ export interface Session {
   correction: UploadedFile | null;
   created_at: string;
   results: CorrectionResult[] | null;
+  correction_time?: number;          
+  correction_started_at?: string;    
 }
 
 // Pour upload de copies
